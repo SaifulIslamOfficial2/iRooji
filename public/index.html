@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#01b1d3" />
+    <meta name="description" content="iRooji - Bangladesh's Islamic Job Platform" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>iRooji | ইসলামিক জব প্ল্যাটফর্ম</title>
+
+    <!-- Preconnect to Google Fonts — eliminates DNS + TLS cold-start -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- Load fonts in <head> (not via CSS @import) with display=swap so text renders instantly -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Critical inline styles — paint above-the-fold instantly before JS/CSS loads -->
+    <style>
+      *{box-sizing:border-box;margin:0;padding:0}
+      body{font-family:'Hind Siliguri','Noto Sans Bengali',sans-serif;background:#f9fafb;color:#111827}
+      #root{min-height:100vh}
+      /* Skeleton shimmer — used before JS hydrates */
+      .sk{background:linear-gradient(90deg,#e5e7eb 25%,#f3f4f6 50%,#e5e7eb 75%);background-size:200% 100%;animation:sk 1.4s infinite}
+      @keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+    </style>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+  </body>
+</html>
