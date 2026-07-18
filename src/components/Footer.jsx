@@ -12,7 +12,7 @@ import {
 
 import { useLang } from "../context/LangContext";
 import { useSettings } from "../context/SettingsContext";
-import logo from "../image/logo.png";
+import logo from "../image/iRooji icon.png";
 
 export default function Footer() {
   const { lang } = useLang();
