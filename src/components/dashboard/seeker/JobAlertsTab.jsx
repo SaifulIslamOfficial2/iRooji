@@ -1,11 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { FaBell, FaBellSlash } from 'react-icons/fa';
 import api from '../../../utils/api';
-import { DISTRICTS_EN, JOB_CATEGORY_MAP } from '../../../utils/constants';
+import { DISTRICTS_EN, districtLabel } from '../../../utils/constants';
+import useCategories from '../../../hooks/useCategories';
+import { useLang } from '../../../context/LangContext';
 
 const JOB_TYPES = ['Full-time', 'Part-time', 'Contract', 'Remote'];
 
 export default function JobAlertsTab() {
+  const { lang } = useLang();
+  const cats = useCategories();
   const [alerts, setAlerts]   = useState([]);
   const [loading, setLoading] = useState(true);
   const [form, setForm]       = useState({ category: '', district: '', jobType: '' });
@@ -90,8 +94,8 @@ export default function JobAlertsTab() {
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
               >
                 <option value="">সব Category</option>
-                {Object.entries(JOB_CATEGORY_MAP).map(([id, cat]) => (
-                  <option key={id} value={id}>{cat.labelBn}</option>
+                {cats.ids.map((id) => (
+                  <option key={id} value={id}>{cats.labelOf(id, 'bn')}</option>
                 ))}
               </select>
             </div>
@@ -103,7 +107,7 @@ export default function JobAlertsTab() {
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
               >
                 <option value="">সব জেলা</option>
-                {DISTRICTS_EN.map(d => <option key={d} value={d}>{d}</option>)}
+                {DISTRICTS_EN.map(d => <option key={d} value={d}>{districtLabel(d, lang)}</option>)}
               </select>
             </div>
             <div>
@@ -146,7 +150,7 @@ export default function JobAlertsTab() {
                 <div className="flex flex-wrap gap-2 text-xs">
                   {alert.category && (
                     <span className="px-2 py-1 bg-emerald-100 text-emerald-700 rounded-full">
-                      {JOB_CATEGORY_MAP[alert.category]?.labelBn || alert.category}
+                      {cats.labelOf(alert.category, 'bn')}
                     </span>
                   )}
                   {alert.district && (

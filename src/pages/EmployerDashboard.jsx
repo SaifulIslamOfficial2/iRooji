@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../context/LangContext';
+import { useSettings } from '../context/SettingsContext';
+import useCategories from '../hooks/useCategories';
 import api from '../utils/api';
 import { motion, AnimatePresence } from 'framer-motion';
-import { JOB_CATEGORIES, JOB_CATEGORIES_BN, JOB_CATEGORY_MAP_EN, DISTRICTS_EN, CATEGORY_COLORS, PUBLISHING_SUBCATEGORIES, SUBCATEGORIES_BN, JOB_TYPES, EMPLOYER_TYPES } from '../utils/constants';
+import { JOB_CATEGORIES, JOB_CATEGORIES_BN, JOB_CATEGORY_MAP_EN, DISTRICTS_EN, districtLabel, CATEGORY_COLORS, PUBLISHING_SUBCATEGORIES, SUBCATEGORIES_BN, JOB_TYPES, EMPLOYER_TYPES } from '../utils/constants';
 import ProfileSettings from '../components/ProfileSettings';
 import { FaBriefcase, FaCheckCircle, FaClock, FaPlus, FaUsers, FaCamera, FaClipboardList, FaComments, FaFileAlt, FaSpinner, FaTimes, FaTimesCircle, FaTrophy, FaUser} from 'react-icons/fa';
 import JobPostPaymentModal from '../components/JobPostPaymentModal';
@@ -35,7 +37,7 @@ function ApplicantPopup({ app, onClose, lang, onStatusChange }) {
         {/* Avatar + name */}
         <div className="flex items-center gap-4 mb-5 pb-5 border-b border-gray-100">
           {p?.profilePic ? (
-            <img src={p.profilePic} alt={p?.name} className="w-16 h-16 rounded-2xl object-cover border-2 border-[#e8fbc0]"/>
+            <img referrerPolicy="no-referrer" src={p.profilePic} alt={p?.name} className="w-16 h-16 rounded-2xl object-cover border-2 border-[#e8fbc0]"/>
           ) : (
             <div className="w-16 h-16 rounded-2xl bg-teal-800 text-white flex items-center justify-center text-xl font-bold">{initials}</div>
           )}
@@ -141,7 +143,7 @@ function EditJobModal({ job, lang, onClose, onSave }) {
               <label className="text-sm font-semibold text-gray-700 mb-1.5 block">{lang==='bn'?'বিভাগ':'Category'}</label>
               <select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}
                 className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-[#10B981]">
-                {JOB_CATEGORIES.map(c=><option key={c} value={c}>{lang==='bn'?(JOB_CATEGORIES_BN[c]||c):(JOB_CATEGORY_MAP_EN[c]||c)}</option>)}
+                {cats.ids.map(c=><option key={c} value={c}>{cats.labelOf(c, lang)}</option>)}
               </select>
             </div>
             <div>
@@ -164,7 +166,7 @@ function EditJobModal({ job, lang, onClose, onSave }) {
               <select required value={form.district} onChange={e=>setForm({...form,district:e.target.value})}
                 className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-[#10B981]">
                 <option value="">{lang==='bn'?'নির্বাচন করুন':'Select'}</option>
-                {DISTRICTS_EN.map(d=><option key={d} value={d}>{d}</option>)}
+                {DISTRICTS_EN.map(d=><option key={d} value={d}>{districtLabel(d, lang)}</option>)}
               </select>
             </div>
           </div>
@@ -212,6 +214,9 @@ function EditJobModal({ job, lang, onClose, onSave }) {
 export default function EmployerDashboard() {
   const { user, updateUser } = useAuth();
   const { lang } = useLang();
+  const st = useSettings();
+  const tr = (bn, en, bl) => (lang==='bn'?bn:lang==='bl'?bl:en);
+  const cats = useCategories();
   const [tab, setTab] = useState('jobs');
   const [myJobs, setMyJobs]     = useState([]);
   const [applicants, setApplicants] = useState([]);
@@ -307,7 +312,7 @@ export default function EmployerDashboard() {
           {/* Employer profile pic */}
           <div className="relative cursor-pointer" onClick={() => picInputRef.current.click()}>
             {user?.profilePic ? (
-              <img src={user.profilePic} alt="Profile" className="w-14 h-14 rounded-2xl object-cover border-2 border-[#e8fbc0]"/>
+              <img referrerPolicy="no-referrer" src={user.profilePic} alt="Profile" className="w-14 h-14 rounded-2xl object-cover border-2 border-[#e8fbc0]"/>
             ) : (
               <div className="w-14 h-14 rounded-2xl bg-teal-800 text-white flex items-center justify-center text-xl font-bold">
                 {user?.name?.split(' ').map(n=>n[0]).slice(0,2).join('').toUpperCase()}
@@ -442,7 +447,7 @@ export default function EmployerDashboard() {
                   >
                     <div className="flex items-center gap-3">
                       {p?.profilePic ? (
-                        <img src={p.profilePic} alt={p?.name} className="w-11 h-11 rounded-xl object-cover border border-gray-200"/>
+                        <img referrerPolicy="no-referrer" src={p.profilePic} alt={p?.name} className="w-11 h-11 rounded-xl object-cover border border-gray-200"/>
                       ) : (
                         <div className="w-11 h-11 rounded-xl bg-teal-800 text-white flex items-center justify-center text-sm font-bold shrink-0">{initials}</div>
                       )}
@@ -455,13 +460,17 @@ export default function EmployerDashboard() {
                     <div className="flex flex-col items-end gap-2 shrink-0">
                       <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${sColor[app.status]||'bg-gray-100 text-gray-600'}`}>{app.status}</span>
                       <div className="flex gap-2">
+                        {st.messagingEnabled !== false && (
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
                             if (p?._id) {
-                              const text = lang==='bn'
-                                ? `আস্সালামু আলাইকুম! "${app.job?.title||''}" পদের ব্যাপারে কথা বলতে চাই।`
-                                : `Assalamu Alaikum! I wanted to discuss your application for "${app.job?.title||''}".`;
+                              const jobTitle = app.job?.title || tr('আপনার আবেদন','your application','apnar application');
+                              const text = tr(
+                                `আস্সালামু আলাইকুম! "${jobTitle}" পদের ব্যাপারে কথা বলতে চাই।`,
+                                `Assalamu Alaikum! I wanted to discuss your application for "${jobTitle}".`,
+                                `Assalamu Alaikum! Ami "${jobTitle}" er ababdon niye kotha bolte chai.`
+                              );
                               api.post('/messages', { receiverId: p._id, text, jobId: app.job?._id })
                                 .then(() => alert(lang==='bn'?'বার্তা পাঠানো হয়েছে ':'Message sent '))
                                 .catch(() => alert(lang==='bn'?'ত্রুটি হয়েছে':'Error sending message'));
@@ -471,6 +480,7 @@ export default function EmployerDashboard() {
                         >
                           <FaComments className="inline align-[-2px]" /> {lang==='bn'?'বার্তা':'Message'}
                         </button>
+                        )}
                         {p?.isProfilePublic !== false && (
                           <a
                             href={`/seeker/${p?._id}`}
@@ -553,7 +563,7 @@ export default function EmployerDashboard() {
                         <label className="text-sm font-semibold text-gray-700 mb-1.5 block">{lang==='bn'?'বিভাগ *':'Category *'}</label>
                         <select required value={jForm.category} onChange={e=>setJForm({...jForm,category:e.target.value,subcategory:''})}
                           className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-[#10B981]">
-                          {JOB_CATEGORIES.map(c=><option key={c} value={c}>{lang==='bn'?(JOB_CATEGORIES_BN[c]||c):(JOB_CATEGORY_MAP_EN[c]||c)}</option>)}
+                          {cats.ids.map(c=><option key={c} value={c}>{cats.labelOf(c, lang)}</option>)}
                         </select>
                       </div>
                       <div>
@@ -567,14 +577,14 @@ export default function EmployerDashboard() {
                         </select>
                       </div>
                     </div>
-                    {jForm.category === 'publishing' && (
+                    {cats.subsOf(jForm.category).length > 0 && (
                       <div className="grid grid-cols-2 gap-3">
                         <div>
                           <label className="text-sm font-semibold text-gray-700 mb-1.5 block">{lang==='bn'?'সাব-বিভাগ':'Subcategory'}</label>
                           <select value={jForm.subcategory} onChange={e=>setJForm({...jForm,subcategory:e.target.value})}
                             className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-[#10B981]">
                             <option value="">{lang==='bn'?'নির্বাচন করুন':'Select'}</option>
-                            {PUBLISHING_SUBCATEGORIES.map(s=><option key={s} value={s}>{lang==='bn'?(SUBCATEGORIES_BN[s]||s):s}</option>)}
+                            {cats.subsOf(jForm.category).map(s=><option key={s} value={s}>{cats.subLabelOf(jForm.category, s, lang)}</option>)}
                           </select>
                         </div>
                         <div>
@@ -601,7 +611,7 @@ export default function EmployerDashboard() {
                         <select required value={jForm.district} onChange={e=>setJForm({...jForm,district:e.target.value})}
                           className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-[#10B981]">
                           <option value="">{lang==='bn'?'নির্বাচন করুন':'Select'}</option>
-                          {DISTRICTS_EN.map(d=><option key={d} value={d}>{d}</option>)}
+                          {DISTRICTS_EN.map(d=><option key={d} value={d}>{districtLabel(d, lang)}</option>)}
                         </select>
                       </div>
                     </div>

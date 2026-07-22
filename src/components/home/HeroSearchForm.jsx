@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaFilter, FaSearch } from 'react-icons/fa';
 import { useLang } from '../../context/LangContext';
-import { DISTRICTS_EN, MAIN_CATEGORY_IDS, getCategoryLabel } from '../../utils/constants';
+import { DISTRICTS_EN, districtLabel } from '../../utils/constants';
+import useCategories from '../../hooks/useCategories';
 
 /**
  * HeroSearchForm — the "Smart Search" card inside the Home page hero section.
@@ -10,6 +11,7 @@ import { DISTRICTS_EN, MAIN_CATEGORY_IDS, getCategoryLabel } from '../../utils/c
  */
 export default function HeroSearchForm({ totalJobs, districtsCount }) {
   const { lang, t } = useLang();
+  const cats = useCategories();
   const navigate = useNavigate();
   const [search, setSearch]               = useState('');
   const [searchDistrict, setSearchDistrict] = useState('');
@@ -69,7 +71,7 @@ export default function HeroSearchForm({ totalJobs, districtsCount }) {
               className="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-white focus:border-[#10B981]"
             >
               <option value="">{t.allDistricts}</option>
-              {DISTRICTS_EN.map((d) => <option key={d} value={d}>{d}</option>)}
+              {DISTRICTS_EN.map((d) => <option key={d} value={d}>{districtLabel(d, lang)}</option>)}
             </select>
           </label>
 
@@ -81,8 +83,8 @@ export default function HeroSearchForm({ totalJobs, districtsCount }) {
               className="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-white focus:border-[#10B981]"
             >
               <option value="">{t.allCategories}</option>
-              {MAIN_CATEGORY_IDS.map((id) => (
-                <option key={id} value={id}>{getCategoryLabel(id, lang)}</option>
+              {cats.ids.map((id) => (
+                <option key={id} value={id}>{cats.labelOf(id, lang)}</option>
               ))}
             </select>
           </label>

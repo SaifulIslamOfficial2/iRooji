@@ -16,6 +16,7 @@ import { useAuth } from "../context/AuthContext";
 import { useLang } from "../context/LangContext";
 import {
   DISTRICTS_EN,
+  districtLabel,
   JOB_CATEGORIES,
   JOB_CATEGORIES_BL,
   JOB_CATEGORIES_BN,
@@ -46,30 +47,28 @@ function FieldError({ msg }) {
 // Validate all fields, return per-field error map
 function validateForm(form, lang) {
   const bn = lang === "bn";
+  // ৩ ভাষা helper — bn / en / bl (Banglish)
+  const tr = (b, e, l) => (lang === "bn" ? b : lang === "bl" ? l : e);
   const err = {};
 
-  if (!form.name.trim()) err.name = bn ? "নাম আবশ্যক" : "Name is required";
+  if (!form.name.trim()) err.name = tr("নাম আবশ্যক", "Name is required", "Naam aboshyok");
 
   if (!form.phone.trim())
-    err.phone = bn ? "ফোন নম্বর আবশ্যক" : "Phone number is required";
+    err.phone = tr("ফোন নম্বর আবশ্যক", "Phone number is required", "Phone number aboshyok");
   else if (!/^01[3-9]\d{8}$/.test(form.phone.replace(/\s/g, "")))
-    err.phone = bn
-      ? "সঠিক বাংলাদেশী নম্বর দিন (01XXXXXXXXX)"
-      : "Enter a valid BD number (01XXXXXXXXX)";
+    err.phone = tr("সঠিক বাংলাদেশী নম্বর দিন (01XXXXXXXXX)", "Enter a valid BD number (01XXXXXXXXX)", "Shothik BD number din (01XXXXXXXXX)");
 
   if (!form.district)
-    err.district = bn ? "জেলা নির্বাচন করুন" : "Please select a district";
+    err.district = tr("জেলা নির্বাচন করুন", "Please select a district", "Jela nirbachon korun");
 
-  if (!form.email) err.email = bn ? "ইমেইল আবশ্যক" : "Email is required";
+  if (!form.email) err.email = tr("ইমেইল আবশ্যক", "Email is required", "Email aboshyok");
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
-    err.email = bn ? "সঠিক ইমেইল দিন" : "Enter a valid email address";
+    err.email = tr("সঠিক ইমেইল দিন", "Enter a valid email address", "Shothik email din");
 
   if (!form.password)
-    err.password = bn ? "পাসওয়ার্ড আবশ্যক" : "Password is required";
+    err.password = tr("পাসওয়ার্ড আবশ্যক", "Password is required", "Password aboshyok");
   else if (form.password.length < 6)
-    err.password = bn
-      ? "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে"
-      : "Password must be at least 6 characters";
+    err.password = tr("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে", "Password must be at least 6 characters", "Password kompokkhe 6 okkhor hote hobe");
 
   return err;
 }
@@ -77,6 +76,7 @@ function validateForm(form, lang) {
 export default function Register() {
   const { register, googleLogin } = useAuth();
   const { lang, t } = useLang();
+  const tr = (b, e, l) => (lang === "bn" ? b : lang === "bl" ? l : e);
   const navigate = useNavigate();
   const [params] = useSearchParams();
 
@@ -96,6 +96,7 @@ export default function Register() {
   const [serverError, setServerError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPass, setShowPass] = useState(false);
+  const [verifyPending, setVerifyPending] = useState(null); // email — set হলে "check your email" screen দেখাবে
 
   const up = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -120,7 +121,7 @@ export default function Register() {
     } catch (err) {
       setServerError(
         err.response?.data?.message ||
-          (lang === "bn" ? "Google লগইন ব্যর্থ" : "Google login failed"),
+          (tr("Google লগইন ব্যর্থ", "Google login failed", "Google login byartho")),
       );
     } finally {
       setLoading(false);
@@ -144,22 +145,50 @@ export default function Register() {
     setLoading(true);
     try {
       const user = await register(form);
-      navigate("/dashboard");
+      if (user.needsVerification) {
+        setVerifyPending(user.email); // token আসেনি — verification দরকার
+      } else {
+        navigate("/dashboard");
+      }
     } catch (err) {
       setServerError(
         err.response?.data?.message ||
-          (lang === "bn"
-            ? "নিবন্ধন ব্যর্থ। আবার চেষ্টা করুন।"
-            : "Registration failed. Please try again."),
+          (tr("নিবন্ধন ব্যর্থ। আবার চেষ্টা করুন।", "Registration failed. Please try again.", "Registration byartho. Abar chesta korun.")),
       );
     } finally {
       setLoading(false);
     }
   };
 
+  // Fake/temporary email আটকাতে — verify link click না করা পর্যন্ত account active হয় না
+  if (verifyPending) {
+    return (
+      <div className="min-h-[80vh] flex items-center justify-center px-4 py-12 fade-in">
+        <div className="w-full max-w-md irj-rise bg-white border border-gray-100 rounded-3xl p-8 text-center shadow-sm">
+          <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-emerald-50 flex items-center justify-center text-2xl text-emerald-700">
+            ✉️
+          </div>
+          <h2 className="text-xl font-extrabold text-gray-900 mb-2">
+            {tr('ইমেইল ভেরিফাই করুন', 'Verify your email', 'Email verify korun')}
+          </h2>
+          <p className="text-sm text-gray-500 mb-1">
+            {tr('আমরা একটি verification link পাঠিয়েছি এই ঠিকানায়:', 'We sent a verification link to:', 'Amra ekta verification link pathiyechi ei thikanay:')}
+          </p>
+          <p className="text-sm font-bold text-gray-900 mb-6">{verifyPending}</p>
+          <p className="text-xs text-gray-400 mb-6">
+            {tr('link-এ ক্লিক না করা পর্যন্ত account চালু হবে না। Spam/Junk folder-ও চেক করুন।', 'Your account stays inactive until you click the link. Please also check your spam/junk folder.', 'Link-e click na kora porjonto account chalu hobe na. Spam/Junk folder-o check korun.')}
+          </p>
+          <Link to="/login" className="inline-block bg-teal-800 text-white px-6 py-3 rounded-xl font-bold text-sm hover:bg-teal-900 transition-all">
+            {tr('লগইন পেজে যান →', 'Go to Login →', 'Login page-e jan →')}
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12 fade-in">
-      <div className="w-full max-w-lg">
+      <div className="w-full max-w-lg irj-rise">
         {/* Heading */}
         <div className="mb-8 text-center">
           <div className="flex items-center justify-center gap-2 mb-1 ">
@@ -177,9 +206,7 @@ export default function Register() {
             {t.register}
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            {lang === "bn"
-              ? "চাকরি খোঁজা ও নিয়োগ পোস্ট করার জন্য স্মার্ট অ্যাকাউন্ট"
-              : "A smarter account for finding jobs and hiring talent"}
+            {tr("চাকরি খোঁজা ও নিয়োগ পোস্ট করার জন্য স্মার্ট অ্যাকাউন্ট", "A smarter account for finding jobs and hiring talent", "Chakri khoja o niyog deyar smart account")}
           </p>
         </div>
 
@@ -192,15 +219,13 @@ export default function Register() {
             className="flex items-center justify-center w-full gap-2 py-3 mb-5 font-bold text-gray-700 transition-all bg-white border border-gray-200 rounded-xl hover:bg-gray-50 disabled:opacity-50"
           >
             <FaGoogle className="text-red-500" />
-            {lang === "bn"
-              ? "Google দিয়ে চালিয়ে যান"
-              : "Continue with Google"}
+            {tr("Google দিয়ে চালিয়ে যান", "Continue with Google", "Google diye choliye jan")}
           </button>
 
           <div className="flex items-center gap-3 mb-5">
             <div className="flex-1 h-px bg-gray-200" />
             <span className="text-xs font-bold text-gray-400 uppercase">
-              {lang === "bn" ? "অথবা ফর্ম পূরণ করুন" : "or fill the form"}
+              {tr("অথবা ফর্ম পূরণ করুন", "or fill the form", "othoba form purun korun")}
             </span>
             <div className="flex-1 h-px bg-gray-200" />
           </div>
@@ -228,7 +253,7 @@ export default function Register() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div data-field-error={fieldErrors.name ? true : undefined}>
                 <label className="block text-sm font-bold text-gray-700 mb-1.5">
-                  {lang === "bn" ? "পূর্ণ নাম" : "Full Name"}{" "}
+                  {tr("পূর্ণ নাম", "Full Name", "Purno naam")}{" "}
                   <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -247,7 +272,7 @@ export default function Register() {
               <div data-field-error={fieldErrors.phone ? true : undefined}>
                 <label className="block text-sm font-bold text-gray-700 mb-1.5 flex items-center gap-1.5">
                   <FaPhoneAlt className="text-xs" />
-                  {lang === "bn" ? "ফোন নম্বর" : "Phone Number"}{" "}
+                  {tr("ফোন নম্বর", "Phone Number", "Phone number")}{" "}
                   <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -270,7 +295,7 @@ export default function Register() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div data-field-error={fieldErrors.district ? true : undefined}>
                 <label className="block text-sm font-bold text-gray-700 mb-1.5">
-                  {lang === "bn" ? "জেলা" : "District"}{" "}
+                  {tr("জেলা", "District", "Jela")}{" "}
                   <span className="text-red-500">*</span>
                 </label>
                 <select
@@ -284,11 +309,11 @@ export default function Register() {
                     }`}
                 >
                   <option value="">
-                    {lang === "bn" ? "জেলা নির্বাচন করুন" : "Select district"}
+                    {tr("জেলা নির্বাচন করুন", "Select district", "Jela nirbachon korun")}
                   </option>
                   {DISTRICTS_EN.map((d) => (
                     <option key={d} value={d}>
-                      {d}
+                      {districtLabel(d, lang)}
                     </option>
                   ))}
                 </select>
@@ -297,7 +322,7 @@ export default function Register() {
 
               <div data-field-error={fieldErrors.email ? true : undefined}>
                 <label className="block text-sm font-bold text-gray-700 mb-1.5">
-                  {lang === "bn" ? "ইমেইল" : "Email"}{" "}
+                  {tr("ইমেইল", "Email", "Email")}{" "}
                   <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -319,7 +344,7 @@ export default function Register() {
             {/* Password */}
             <div data-field-error={fieldErrors.password ? true : undefined}>
               <label className="block text-sm font-bold text-gray-700 mb-1.5">
-                {lang === "bn" ? "পাসওয়ার্ড" : "Password"}{" "}
+                {tr("পাসওয়ার্ড", "Password", "Password")}{" "}
                 <span className="text-red-500">*</span>
               </label>
               <div
@@ -335,7 +360,7 @@ export default function Register() {
                   value={form.password}
                   onChange={(e) => up("password", e.target.value)}
                   placeholder={
-                    lang === "bn" ? "কমপক্ষে ৬ অক্ষর" : "At least 6 characters"
+                    tr("কমপক্ষে ৬ অক্ষর", "At least 6 characters", "Kompokkhe 6 okkhor")
                   }
                   className="flex-1 px-4 py-2.5 text-sm bg-transparent outline-none"
                 />
@@ -359,19 +384,13 @@ export default function Register() {
             >
               <FaUserPlus />
               {loading
-                ? lang === "bn"
-                  ? "লোড হচ্ছে..."
-                  : "Loading..."
-                : lang === "bn"
-                  ? "অ্যাকাউন্ট তৈরি করুন"
-                  : "Create Account"}
+                ? tr("লোড হচ্ছে...", "Loading...", "Opekkha korun...")
+                : tr("অ্যাকাউন্ট তৈরি করুন", "Create Account", "Account khulun")}
             </button>
           </motion.form>
 
           <p className="mt-5 text-sm text-center text-gray-500">
-            {lang === "bn"
-              ? "ইতোমধ্যে অ্যাকাউন্ট আছে?"
-              : "Already have an account?"}{" "}
+            {tr("ইতোমধ্যে অ্যাকাউন্ট আছে?", "Already have an account?", "Age thekei account ache?")}{" "}
             <Link
               to="/login"
               className="font-bold text-gray-900 hover:underline"
@@ -382,9 +401,7 @@ export default function Register() {
         </div>
 
         <p className="px-4 mt-4 text-xs text-center text-gray-400">
-          {lang === "bn"
-            ? "রেজিস্ট্রেশন করলে আপনি iRooji-র ব্যবহারের শর্তাবলীতে সম্মত হচ্ছেন।"
-            : "By registering you agree to iRooji's terms of service."}
+          {tr("রেজিস্ট্রেশন করলে আপনি iRooji-র ব্যবহারের শর্তাবলীতে সম্মত হচ্ছেন।", "By registering you agree to iRooji's terms of service.", "Registration korle apni iRooji-r terms of service-e sommoti dicchen.")}
         </p>
       </div>
     </div>

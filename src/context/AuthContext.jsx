@@ -34,9 +34,13 @@ export function AuthProvider({ children }) {
 
   const register = async (formData) => {
     const { data } = await api.post('/auth/register', formData);
-    localStorage.setItem('token', data.token);
-    localStorage.setItem('user', JSON.stringify(data));
-    setUser(data);
+    // Email verification pending হলে token আসে না —
+    // তখন account-এ login করানো হয় না, শুধু message দেখানো হয়
+    if (data.token) {
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify(data));
+      setUser(data);
+    }
     return data;
   };
 

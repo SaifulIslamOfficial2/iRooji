@@ -19,6 +19,10 @@ export function compressImage(file, maxWidth = 800, quality = 0.75) {
         canvas.width  = width;
         canvas.height = height;
         const ctx = canvas.getContext('2d');
+        // Transparent PNG (logo ইত্যাদি) JPEG-এ গেলে transparent অংশ কালো হয়ে যেত —
+        // আগে সাদা background fill করে নিলে logo সবসময় পরিষ্কার দেখায়
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, width, height);
         ctx.drawImage(img, 0, 0, width, height);
         resolve(canvas.toDataURL('image/jpeg', quality));
       };

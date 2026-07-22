@@ -1,11 +1,12 @@
 import React, { Suspense, lazy } from 'react';
 import { FaSearch } from 'react-icons/fa';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { LangProvider } from './context/LangContext';
 import { SettingsProvider } from './context/SettingsContext';
 import MainLayout from './layouts/MainLayout';
 import AdminLayout from './layouts/AdminLayout';
+import { AdminNavProvider } from './context/AdminNavContext';
 import PrivateRoute from './components/PrivateRoute';
 import AdminPrivateRoute from './components/AdminPrivateRoute';
 import usePageTracker from './utils/usePageTracker';
@@ -45,6 +46,13 @@ const PaymentResult     = lazy(() => import('./pages/PaymentResult'));
 // Helpers
 function PageTracker() { usePageTracker(); return null; }
 
+// Route বদলালে ErrorBoundary নিজে থেকেই reset হয় —
+// এক page-এ সমস্যা হলে অন্য page-এ navigate করলে আর error আটকে থাকে না।
+function RouteErrorBoundary({ children }) {
+  const location = useLocation();
+  return <ErrorBoundary resetKey={location.pathname}>{children}</ErrorBoundary>;
+}
+
 function NotFound() {
   return (
     <div className="text-center py-20">
@@ -81,11 +89,13 @@ export default function App() {
               } />
               <Route path="/admin" element={
                 <AdminPrivateRoute>
-                  <AdminLayout>
-                    <Suspense fallback={<PageLoader />}>
-                      <AdminDashboard />
-                    </Suspense>
-                  </AdminLayout>
+                  <AdminNavProvider>
+                    <AdminLayout>
+                      <Suspense fallback={<PageLoader />}>
+                        <AdminDashboard />
+                      </Suspense>
+                    </AdminLayout>
+                  </AdminNavProvider>
                 </AdminPrivateRoute>
               } />
 
@@ -97,7 +107,7 @@ export default function App() {
               <Route path="*" element={
                 <MainLayout>
                   <PushNotifBanner />
-                  <ErrorBoundary>
+                  <RouteErrorBoundary>
                   <Suspense fallback={<PageLoader />}>
                     <Routes>
                       {/* Public */}
@@ -146,7 +156,7 @@ export default function App() {
                       <Route path="*"            element={<NotFound />} />
                     </Routes>
                   </Suspense>
-                  </ErrorBoundary>
+                  </RouteErrorBoundary>
                 </MainLayout>
               } />
             </Routes>

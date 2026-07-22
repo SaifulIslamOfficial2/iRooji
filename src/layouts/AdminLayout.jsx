@@ -1,18 +1,26 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import {
-  FaTachometerAlt, FaBriefcase, FaUsers, FaBuilding, FaBookOpen,
-  FaBullhorn, FaUserShield, FaMoneyBillWave, FaFlag, FaCog,
-  FaUserCircle, FaSignOutAlt, FaBars, FaTimes, FaExternalLinkAlt,  FaMosque} from 'react-icons/fa';
+import siteIcon from '../image/iRooji icon.png';
+import { useAdminNav } from '../context/AdminNavContext';
+import { FaTachometerAlt, FaBriefcase, FaUsers, FaBuilding, FaBookOpen, FaBullhorn, FaUserShield, FaMoneyBillWave, FaFlag, FaCog, FaUserCircle, FaSignOutAlt, FaBars, FaTimes, FaExternalLinkAlt, FaChartBar, FaTags, FaUserGraduate, FaNewspaper, FaCity, FaMoneyCheckAlt } from 'react-icons/fa';
 
 /**
  * AdminLayout — সম্পূর্ণ আলাদা, independent admin panel shell.
  * Public website-এর Navbar/Footer থেকে আলাদা — নিজস্ব sidebar + topbar।
  * irooji.co/admin → এই layout-এ ঢোকে, main site দেখা যায় না।
  */
+const TAB_ICONS = {
+  analytics: <FaChartBar />,  jobs: <FaBriefcase />,   categories: <FaTags />,
+  seekers: <FaUserGraduate />, employers: <FaBuilding />, users: <FaUsers />,
+  blogs: <FaNewspaper />,     companies: <FaCity />,    announce: <FaBullhorn />,
+  subadmins: <FaUserShield />, payments: <FaMoneyCheckAlt />, reports: <FaFlag />,
+  settings: <FaCog />,        profile: <FaUserCircle />,
+};
+
 export default function AdminLayout({ children }) {
   const { user, logout } = useAuth();
+  const adminNav = useAdminNav();
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -36,7 +44,9 @@ export default function AdminLayout({ children }) {
           {/* Logo */}
           <div className="flex items-center justify-between px-5 py-5 border-b border-white/10">
             <div className="flex items-center gap-2">
-              <span className="text-xl"><FaMosque className="inline align-[-2px]" /></span>
+              <span className="flex items-center justify-center w-9 h-9 rounded-xl bg-white p-1 shadow">
+                <img src={siteIcon} alt="iRooji" className="w-full h-full object-contain" />
+              </span>
               <div>
                 <p className="font-bold text-sm leading-tight">iRooji Admin</p>
                 <p className="text-[10px] text-white/40">Control Panel</p>
@@ -60,6 +70,26 @@ export default function AdminLayout({ children }) {
           {/* Nav links */}
           <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5">
             <SidebarLink to="/admin" icon={<FaTachometerAlt />} label="Dashboard" current={location.pathname === '/admin'} />
+
+            {/* Dashboard-এর সব section এখন এখানে — বাম sidebar-এ */}
+            {adminNav.items?.length > 0 && (
+              <p className="px-3 pt-4 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-white/30">
+                Manage
+              </p>
+            )}
+            {(adminNav.items || []).map((item) => (
+              <button
+                key={item.id}
+                onClick={() => { adminNav.select?.(item.id); setSidebarOpen(false); }}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-left transition-colors
+                  ${adminNav.active === item.id
+                    ? 'bg-white/10 text-white font-semibold'
+                    : 'text-white/60 hover:bg-white/5 hover:text-white'}`}
+              >
+                <span className="text-xs">{TAB_ICONS[item.id] || <FaTags />}</span>
+                <span className="truncate">{item.label}</span>
+              </button>
+            ))}
           </nav>
 
           {/* Footer actions */}
@@ -99,7 +129,10 @@ export default function AdminLayout({ children }) {
           <button onClick={() => setSidebarOpen(true)} className="text-gray-600 text-xl">
             <FaBars />
           </button>
-          <span className="font-bold text-sm">iRooji Admin</span>
+          <span className="flex items-center gap-2 font-bold text-sm">
+            <img src={siteIcon} alt="" className="w-6 h-6 object-contain" />
+            iRooji Admin
+          </span>
           <div className="w-6" />
         </header>
 

@@ -11,7 +11,7 @@ import {
   FaSave,
   FaUserCircle,  FaTransgenderAlt} from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
-import { DISTRICTS_EN, JOB_CATEGORIES, JOB_CATEGORIES_BN, JOB_CATEGORIES_BL } from '../utils/constants';
+import { DISTRICTS_EN, JOB_CATEGORIES, JOB_CATEGORIES_BN, JOB_CATEGORIES_BL, districtLabel } from '../utils/constants';
 import { useLang } from '../context/LangContext';
 import api from '../utils/api';
 
@@ -88,7 +88,7 @@ export default function ProfileSettings({ roleLabel }) {
         <div className="flex items-center gap-4">
           <div className="relative">
             {user?.profilePic ? (
-              <img src={user.profilePic} alt={user.name} className="w-16 h-16 rounded-lg object-cover border-2 border-[#e8fbc0]" />
+              <img referrerPolicy="no-referrer" src={user.profilePic} alt={user.name} className="w-16 h-16 rounded-lg object-cover border-2 border-[#e8fbc0]" />
             ) : (
               <div className="w-16 h-16 rounded-lg bg-teal-800 text-white flex items-center justify-center text-xl font-extrabold">
                 {initials}
@@ -144,7 +144,7 @@ export default function ProfileSettings({ roleLabel }) {
             <span className="flex items-center gap-2 text-sm font-bold text-gray-700 mb-1.5"><FaMapMarkerAlt /> District</span>
             <select value={form.district} onChange={(e) => setField('district', e.target.value)} className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-white">
               <option value="">Select District</option>
-              {DISTRICTS_EN.map((district) => <option key={district} value={district}>{district}</option>)}
+              {DISTRICTS_EN.map((district) => <option key={district} value={district}>{districtLabel(district, lang)}</option>)}
             </select>
           </label>
         </div>

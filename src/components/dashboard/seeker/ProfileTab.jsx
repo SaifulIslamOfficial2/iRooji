@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { JOB_CATEGORIES, JOB_CATEGORIES_BN, JOB_CATEGORY_MAP_EN, DISTRICTS_EN } from '../../../utils/constants';
+import { JOB_CATEGORIES, JOB_CATEGORIES_BN, JOB_CATEGORY_MAP_EN, DISTRICTS_EN, districtLabel } from '../../../utils/constants';
 import Avatar from '../../ui/Avatar';
 import AlertMessage from '../../ui/AlertMessage';
 import FormField from '../../forms/FormField';
@@ -44,7 +44,7 @@ export default function ProfileTab({ lang, user, form, updateField, saveProfile,
         </div>
         <FormField label={t('জেলা', 'District')} type="select" value={form.district} onChange={(e) => updateField('district', e.target.value)}>
           <option value="">{t('নির্বাচন করুন', 'Select')}</option>
-          {DISTRICTS_EN.map((d) => <option key={d} value={d}>{d}</option>)}
+          {DISTRICTS_EN.map((d) => <option key={d} value={d}>{districtLabel(d, lang)}</option>)}
         </FormField>
         <FormField label={t('বিভাগ', 'Category')} type="select" value={form.category} onChange={(e) => updateField('category', e.target.value)}>
           <option value="">{t('নির্বাচন করুন', 'Select')}</option>

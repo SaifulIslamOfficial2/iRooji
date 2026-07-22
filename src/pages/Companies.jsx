@@ -49,12 +49,12 @@ function CompanyProfileModal({ company, onClose }) {
 
           {/* Logo — overlaps cover */}
           <div className="relative px-6">
-            <div className="flex items-center justify-center w-20 h-20 -mt-10 overflow-hidden bg-white border-4 border-white shadow-lg rounded-2xl">
+            <div className="flex items-center justify-center w-24 h-24 -mt-12 overflow-hidden bg-white border-4 border-white shadow-lg rounded-2xl">
               {company.logo ? (
                 <img
                   src={company.logo}
                   alt={company.name}
-                  className="object-contain w-full h-full p-1"
+                  className="object-contain w-full h-full p-2"
                 />
               ) : (
                 <FaBuilding className="text-3xl text-gray-300" />
@@ -110,18 +110,18 @@ function CompanyCard({ company, onClick }) {
       className="group bg-white border border-gray-200 rounded-2xl overflow-hidden cursor-pointer hover:border-[#d4f78a] hover:shadow-xl transition-all duration-300"
     >
       {/* Mini cover strip */}
-      <div className="relative h-16" style={coverStyle}>
+      <div className="relative h-20" style={coverStyle}>
         <div className="absolute inset-0 transition-all bg-black/10 group-hover:bg-black/5" />
       </div>
 
       <div className="px-5 pt-0 pb-5">
         {/* Logo overlapping cover */}
-        <div className="flex items-center justify-center mb-3 overflow-hidden bg-white border-2 border-white shadow-md w-14 h-14 rounded-xl -mt-7">
+        <div className="flex items-center justify-center mb-3 overflow-hidden bg-white border-2 border-white shadow-md w-20 h-20 rounded-xl -mt-10">
           {company.logo ? (
             <img
               src={company.logo}
               alt={company.name}
-              className="object-contain w-full h-full p-1"
+              className="object-contain w-full h-full p-1.5"
             />
           ) : (
             <FaBuilding className="text-2xl text-gray-300" />

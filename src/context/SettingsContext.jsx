@@ -17,7 +17,6 @@ const DEFAULTS = {
   socialWhatsapp: '',
   heroInstitutions: '850+',
   heroSeekers: '45k+',
-  showTrustedMarquee: true,
   showCategories: true,
   showJobSections: true,
   showIslamicSection: true,
@@ -32,7 +31,11 @@ const DEFAULTS = {
   showNewsletter: true,
   aiChatEnabled: true,
   contactUnlockEnabled: false,
+  messagingEnabled: true,
   jobPostPaymentEnabled: false,
+  bkashNumber: '',
+  nagadNumber: '',
+  rocketNumber: '',
 };
 
 const SettingsContext = createContext(DEFAULTS);

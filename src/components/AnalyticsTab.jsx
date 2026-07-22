@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import {
   FaUsers, FaEye, FaChartBar, FaCalendarDay,
   FaCalendarWeek, FaGlobe, FaSync,
+  FaMapMarkerAlt, FaShareAlt, FaMobileAlt,
 } from 'react-icons/fa';
 import api from '../utils/api';
 
@@ -101,6 +102,28 @@ function JobStatsSection({ jobStats, lang }) {
   );
 }
 
+// Generic horizontal bar list — sources / devices / locations-এ ব্যবহার হয়
+function BarList({ rows, nameKey = 'name', valueKey = 'visitors', suffix = '' }) {
+  if (!rows?.length) return <p className="text-center text-gray-400 py-6 text-sm">No data yet</p>;
+  const max = rows[0]?.[valueKey] || 1;
+  return (
+    <div className="space-y-2.5">
+      {rows.map((r, i) => (
+        <div key={i}>
+          <div className="flex justify-between text-xs text-gray-600 mb-1">
+            <span className="font-medium truncate">{r[nameKey]}</span>
+            <span className="font-bold shrink-0 ml-2">{r[valueKey]}{suffix}</span>
+          </div>
+          <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+            <div className="h-full bg-[#10B981] rounded-full transition-all"
+              style={{ width: `${Math.round((r[valueKey] / max) * 100)}%` }} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function StatCard({ icon, value, label, sub, color = 'primary' }) {
   const colors = {
     primary: 'bg-[#ECFDF5] text-gray-900 border-[#f0fde0]',
@@ -127,6 +150,9 @@ export default function AnalyticsTab({ lang }) {
   const [roles,    setRoles]    = useState({});
   const [loading,  setLoading]  = useState(true);
   const [jobStats, setJobStats] = useState({ byCategory: [], byDistrict: [] });
+  const [sources,  setSources]  = useState(null);
+  const [devices,  setDevices]  = useState(null);
+  const [locs,     setLocs]     = useState(null);
   const [range,    setRange]    = useState(7);
 
   const t = (bn, en) => lang === 'bn' ? bn : en;
@@ -135,13 +161,16 @@ export default function AnalyticsTab({ lang }) {
     setLoading(true);
     try {
       // FIX: destructure all 6 results — jobStatsRes was missing before
-      const [sumRes, d7Res, d30Res, pagesRes, rolesRes, jobStatsRes] = await Promise.all([
+      const [sumRes, d7Res, d30Res, pagesRes, rolesRes, jobStatsRes, srcRes, devRes, locRes] = await Promise.all([
         api.get('/analytics/summary'),
         api.get('/analytics/daily?days=7'),
         api.get('/analytics/daily?days=30'),
         api.get('/analytics/top-pages?limit=10'),
         api.get('/analytics/user-roles'),
         api.get('/analytics/job-stats').catch(() => ({ data: { byCategory: [], byDistrict: [] } })),
+        api.get('/analytics/sources?days=30').catch(() => ({ data: null })),
+        api.get('/analytics/devices?days=30').catch(() => ({ data: null })),
+        api.get('/analytics/locations?days=30').catch(() => ({ data: null })),
       ]);
       setSummary(sumRes.data);
       setJobStats(jobStatsRes.data || { byCategory: [], byDistrict: [] });
@@ -149,6 +178,9 @@ export default function AnalyticsTab({ lang }) {
       setDaily30(d30Res.data);
       setTopPages(pagesRes.data);
       setRoles(rolesRes.data);
+      setSources(srcRes.data);
+      setDevices(devRes.data);
+      setLocs(locRes.data);
     } catch (err) {
       console.error('Analytics load error:', err);
     } finally {
@@ -330,6 +362,69 @@ export default function AnalyticsTab({ lang }) {
             })}
           </div>
         )}
+      </div>
+
+      {/* ── কোথা থেকে visitor আসছে (দেশ / শহর) ── */}
+      <div className="bg-white border border-gray-200 rounded-2xl p-5">
+        <h3 className="font-extrabold text-gray-800 mb-1 flex items-center gap-2">
+          <FaMapMarkerAlt className="text-[#0F766E]" />
+          {t('ভিজিটর কোথা থেকে আসছে', 'Visitor Locations')}
+        </h3>
+        <p className="text-xs text-gray-400 mb-4">{t('গত ৩০ দিন · IP থেকে দেশ/শহর', 'Last 30 days · country/city from IP')}</p>
+        {locs && locs.available === false ? (
+          <div className="bg-amber-50 border border-amber-200 text-amber-700 rounded-xl p-4 text-sm">
+            {locs.message}
+          </div>
+        ) : (
+          <div className="grid md:grid-cols-2 gap-6">
+            <div>
+              <p className="text-xs font-bold text-gray-500 uppercase mb-3">{t('দেশ', 'Countries')}</p>
+              <BarList rows={locs?.countries} />
+            </div>
+            <div>
+              <p className="text-xs font-bold text-gray-500 uppercase mb-3">{t('শহর', 'Cities')}</p>
+              <BarList rows={locs?.cities} />
+            </div>
+          </div>
+        )}
+        {locs?.unknown > 0 && (
+          <p className="text-[11px] text-gray-400 mt-3">
+            {locs.unknown} {t('জন visitor-এর location শনাক্ত করা যায়নি (local/private IP)', 'visitors could not be located (local/private IP)')}
+          </p>
+        )}
+      </div>
+
+      {/* ── কোন app/site থেকে আসছে + কোন device ── */}
+      <div className="grid md:grid-cols-2 gap-6">
+        <div className="bg-white border border-gray-200 rounded-2xl p-5">
+          <h3 className="font-extrabold text-gray-800 mb-1 flex items-center gap-2">
+            <FaShareAlt className="text-[#0F766E]" />
+            {t('ট্রাফিক সোর্স', 'Traffic Sources')}
+          </h3>
+          <p className="text-xs text-gray-400 mb-4">
+            {t('কোন app বা website থেকে visitor এসেছে (গত ৩০ দিন)', 'Which app or website visitors came from (last 30 days)')}
+          </p>
+          <BarList rows={sources?.rows} nameKey="source" />
+        </div>
+        <div className="bg-white border border-gray-200 rounded-2xl p-5">
+          <h3 className="font-extrabold text-gray-800 mb-1 flex items-center gap-2">
+            <FaMobileAlt className="text-[#0F766E]" />
+            {t('ডিভাইস', 'Devices')}
+          </h3>
+          <p className="text-xs text-gray-400 mb-4">
+            {t('Mobile / Desktop / Tablet + অপারেটিং সিস্টেম', 'Mobile / Desktop / Tablet + operating system')}
+          </p>
+          <div className="grid grid-cols-2 gap-5">
+            <div>
+              <p className="text-xs font-bold text-gray-500 uppercase mb-3">{t('ডিভাইস', 'Device')}</p>
+              <BarList rows={devices?.devices} />
+            </div>
+            <div>
+              <p className="text-xs font-bold text-gray-500 uppercase mb-3">OS</p>
+              <BarList rows={devices?.os} />
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Job Stats — Category & District (separate component, correct scope) */}

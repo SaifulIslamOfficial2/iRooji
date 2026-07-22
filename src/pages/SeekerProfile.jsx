@@ -46,7 +46,7 @@ export default function SeekerProfile() {
           <div className="px-6 pb-6">
             <div className="flex items-end gap-4 -mt-10 mb-4">
               {profile.profilePic ? (
-                <img src={profile.profilePic} alt={profile.name}
+                <img referrerPolicy="no-referrer" src={profile.profilePic} alt={profile.name}
                   className="w-20 h-20 rounded-full border-4 border-white object-cover shadow" />
               ) : (
                 <div className="w-20 h-20 rounded-full border-4 border-white bg-emerald-100 flex items-center justify-center text-3xl shadow">

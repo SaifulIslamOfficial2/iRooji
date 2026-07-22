@@ -1,20 +1,19 @@
 import React from 'react';
 import { FaFilter, FaTimes, FaCircle} from 'react-icons/fa';
 import {
-  MAIN_CATEGORY_IDS,
   DISTRICTS_EN,
   JOB_TYPES,
   JOB_TYPES_BN,
-  getCategoryLabel,
-  getSubcategoryLabel,
-  getSubcategories,
+  districtLabel,
 } from '../../utils/constants';
+import useCategories from '../../hooks/useCategories';
 
 /**
  * JobFilterSidebar — district / category / subcategory / jobType filters.
  * Fully controlled: receives filters and updateFilter from useJobs hook.
  */
 export default function JobFilterSidebar({ filters, updateFilter, clearFilters, lang }) {
+  const cats = useCategories();
   const { district, category, subcategory, jobType } = filters;
   const hasActive = district || category || subcategory || jobType;
 
@@ -63,7 +62,7 @@ export default function JobFilterSidebar({ filters, updateFilter, clearFilters, 
           className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-[#10B981]"
         >
           <option value="">{tt('allDistricts')}</option>
-          {DISTRICTS_EN.map((d) => <option key={d} value={d}>{d}</option>)}
+          {DISTRICTS_EN.map((d) => <option key={d} value={d}>{districtLabel(d, lang)}</option>)}
         </select>
       </div>
 
@@ -78,14 +77,14 @@ export default function JobFilterSidebar({ filters, updateFilter, clearFilters, 
           className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-[#10B981]"
         >
           <option value="">{tt('allCategories')}</option>
-          {MAIN_CATEGORY_IDS.map((id) => (
-            <option key={id} value={id}>{getCategoryLabel(id, lang)}</option>
+          {cats.ids.map((id) => (
+            <option key={id} value={id}>{cats.labelOf(id, lang)}</option>
           ))}
         </select>
       </div>
 
       {/* Subcategory */}
-      {category && getSubcategories(category).length > 0 && (
+      {category && cats.subsOf(category).length > 0 && (
         <div className="mb-4">
           <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
             {tt('subcategory')}
@@ -96,8 +95,8 @@ export default function JobFilterSidebar({ filters, updateFilter, clearFilters, 
             className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-[#10B981]"
           >
             <option value="">{tt('allSubcategories')}</option>
-            {getSubcategories(category).map((s) => (
-              <option key={s} value={s}>{getSubcategoryLabel(category, s, lang)}</option>
+            {cats.subsOf(category).map((s) => (
+              <option key={s} value={s}>{cats.subLabelOf(category, s, lang)}</option>
             ))}
           </select>
         </div>
@@ -193,7 +192,7 @@ export default function JobFilterSidebar({ filters, updateFilter, clearFilters, 
             )}
             {category && (
               <Chip
-                label={getCategoryLabel(category, lang)}
+                label={cats.labelOf(category, lang)}
                 onRemove={() => { updateFilter('category', ''); updateFilter('subcategory', ''); }}
               />
             )}

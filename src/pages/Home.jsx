@@ -5,7 +5,6 @@ import SEOHead from "../components/SEOHead";
 import { useLang } from "../context/LangContext";
 import { useHomeJobs } from "../hooks/useHomeJobs";
 import HeroSection from "../components/home/HeroSection";
-import TrustedMarquee from "../components/home/TrustedMarquee";
 import CategoriesGrid from "../components/home/CategoriesGrid";
 import FeaturedJobsGrid from "../components/home/FeaturedJobsGrid";
 import IslamicSection from "../components/home/IslamicSection";
@@ -21,10 +20,15 @@ import QawmiPathFinder from "../components/home/QawmiPathFinder";
 import CTABanner from "../components/home/CTABanner";
 
 /**
- * Home — premium landing page-এর hubohu structure:
- * Hero → Trusted → Categories → Featured Jobs → Islamic → Tuition
- * → Employer Bento → Why → Testimonials → App Promo → Newsletter
- * (+ District, Qawmi, CTA — iRooji-র নিজস্ব section, admin toggle-able)
+ * Home — সব section-এর ক্রম (audience অনুযায়ী গোছানো):
+ * Hero → Categories → Featured Jobs → Islamic → Tuition
+ * → Why → Testimonials → App Promo → Newsletter → District → Qawmi
+ * → Employer Bento → Register CTA → Partner Carousel (MainLayout-এ) → Footer
+ *
+ * নীতি: প্রথমে সব seeker-focused content (চাকরি, বিশ্বাস, testimonials, finder tools),
+ * শেষে employer pitch + Register CTA পাশাপাশি — যাতে scroll করে আসা visitor-কে
+ * সরাসরি registration-এর দিকে নিয়ে যায়, মাঝপথে audience না বদলায়।
+ * (+ admin toggle দিয়ে প্রতিটা section আলাদাভাবে বন্ধ/চালু করা যায়)
  */
 export default function Home() {
   const { user } = useAuth();
@@ -59,8 +63,7 @@ export default function Home() {
           }}
         />
 
-        {/* 2. Trusted scrolling strip — নাম আসে Companies API থেকে */}
-        {st.showTrustedMarquee && <TrustedMarquee />}
+        {/* "Trusted by 850+" strip সরানো হয়েছে — Collaboration (PartnerCarousel) section-টাই থাকছে */}
 
         {/* 3. Categories — demo card design, আসল category + live count */}
         {st.showCategories && <CategoriesGrid />}
@@ -80,19 +83,16 @@ export default function Home() {
         {/* 6. Tuition marketplace — আসল tuition চাকরি */}
         {st.showTuition && <TuitionSection />}
 
-        {/* 7. Employer bento grid */}
-        {st.showEmployerBento && <EmployerBento />}
-
-        {/* 8. Why iRooji */}
+        {/* 7. Why iRooji */}
         {st.showWhy && <WhyIrooji />}
 
-        {/* 9. Testimonials carousel */}
+        {/* 8. Testimonials carousel */}
         {st.showTestimonials && <Testimonials />}
 
-        {/* 10. App promo — coming soon */}
+        {/* 9. App promo — coming soon */}
         {st.showAppPromo && <AppPromo />}
 
-        {/* 11. Newsletter → register + job alerts */}
+        {/* 10. Newsletter → register + job alerts */}
         {st.showNewsletter && <NewsletterCTA />}
 
         {/* iRooji-র নিজস্ব section গুলো (demo-তে ছিল না, admin চাইলে বন্ধ করতে পারে) */}
@@ -103,6 +103,13 @@ export default function Home() {
           />
         )}
         {st.showQawmi && <QawmiPathFinder />}
+
+        {/* Employer bento grid — আগে seeker-focused content (Islamic/Why/Testimonials)-এর
+            মাঝখানে ছিল, ফলে চাকরিপ্রার্থীর browsing flow হঠাৎ employer pitch দিয়ে ভেঙে যেত।
+            এখন Register CTA-র ঠিক আগে বসানো — যারা এতদূর scroll করেছে (উভয় audience-ই),
+            "employer-দের জন্য এই সুবিধা আছে" দেখিয়ে সরাসরি Registration-এ নিয়ে যায়। */}
+        {st.showEmployerBento && <EmployerBento />}
+
         {st.showCTABanner && (
           <CTABanner lang={lang} registerLabel={t.register} />
         )}

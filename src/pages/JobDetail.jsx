@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLang } from '../context/LangContext';
 import api from '../utils/api';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FaWhatsapp, FaFacebook, FaDownload, FaFlag, FaPhoneAlt, FaTimes, FaBriefcase, FaMapMarkerAlt, FaBuilding} from 'react-icons/fa';
+import { FaWhatsapp, FaFacebook, FaFlag, FaPhoneAlt, FaTimes, FaBriefcase, FaMapMarkerAlt, FaBuilding} from 'react-icons/fa';
 import { JOB_CATEGORIES_BN, CATEGORY_ICONS, CATEGORY_COLORS } from '../utils/constants';
 import JobCard from '../components/JobCard';
 import ReportJobModal from '../components/ReportJobModal';
@@ -109,10 +109,6 @@ export default function JobDetail() {
   const handleShareFacebook = () => {
     const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
     window.open(fbUrl, '_blank', 'noopener,noreferrer');
-  };
-
-  const handlePrintPDF = () => {
-    window.print();
   };
 
   if (loading) return (
@@ -247,22 +243,17 @@ export default function JobDetail() {
                 {saving ? '...' : isSaved ? `${lang==='bn'?'সংরক্ষিত — সরাতে ক্লিক করুন':'Saved — Click to Unsave'}` : `${lang==='bn'?'সংরক্ষণ করুন':'Save Job'}`}
               </motion.button>
             )}
-            {/* Share buttons */}
-            <div className="grid grid-cols-3 gap-2 mt-2">
+            {/* Share buttons — শুধু ২টা, তাই আর কখনো চাপাচাপি/text কাটা যাবে না */}
+            <div className="grid grid-cols-2 gap-2 mt-2">
               <button onClick={handleShareWhatsApp}
-                className="flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold border border-green-200 bg-green-50 text-green-700 hover:bg-green-100 transition-all">
-                <FaWhatsapp className="text-sm" />
-                {lang==='bn'?'হোয়াটসঅ্যাপ':'WhatsApp'}
+                className="flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-semibold border border-green-200 bg-green-50 text-green-700 hover:bg-green-100 transition-all">
+                <FaWhatsapp className="text-base shrink-0" />
+                <span className="truncate">{lang==='bn'?'হোয়াটসঅ্যাপ':'WhatsApp'}</span>
               </button>
               <button onClick={handleShareFacebook}
-                className="flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition-all">
-                <FaFacebook className="text-sm" />
-                Facebook
-              </button>
-              <button onClick={handlePrintPDF}
-                className="flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold border border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100 transition-all print:hidden">
-                <FaDownload className="text-sm" />
-                PDF
+                className="flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-semibold border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition-all">
+                <FaFacebook className="text-base shrink-0" />
+                <span className="truncate">Facebook</span>
               </button>
             </div>
           </motion.div>
@@ -274,7 +265,7 @@ export default function JobDetail() {
               <h3 className="font-bold text-gray-900 mb-4">{lang==='bn'?'নিয়োগকর্তা':'Employer'}</h3>
               <div className="flex items-center gap-3 mb-4">
                 {emp.profilePic ? (
-                  <img src={emp.profilePic} alt={emp.name} className="w-12 h-12 rounded-xl object-cover border border-gray-200"/>
+                  <img referrerPolicy="no-referrer" src={emp.profilePic} alt={emp.name} className="w-12 h-12 rounded-xl object-cover border border-gray-200"/>
                 ) : (
                   <div className="w-12 h-12 rounded-xl bg-teal-800 text-white flex items-center justify-center font-bold">
                     {emp.name?.split(' ').map(n=>n[0]).slice(0,2).join('').toUpperCase()}
@@ -366,7 +357,7 @@ export default function JobDetail() {
               </div>
               <div className="flex items-center gap-4 mb-5 pb-4 border-b border-gray-100">
                 {emp.profilePic ? (
-                  <img src={emp.profilePic} alt={emp.name} className="w-16 h-16 rounded-2xl object-cover border-2 border-[#e8fbc0]"/>
+                  <img referrerPolicy="no-referrer" src={emp.profilePic} alt={emp.name} className="w-16 h-16 rounded-2xl object-cover border-2 border-[#e8fbc0]"/>
                 ) : (
                   <div className="w-16 h-16 rounded-2xl bg-teal-800 text-white flex items-center justify-center text-xl font-bold">
                     {emp.name?.split(' ').map(n=>n[0]).slice(0,2).join('').toUpperCase()}

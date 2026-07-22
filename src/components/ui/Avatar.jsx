@@ -32,7 +32,7 @@ export default function Avatar({ user, size = 'sm', shape = 'circle', className 
 
   if (user?.profilePic) {
     return (
-      <img
+      <img referrerPolicy="no-referrer"
         src={user.profilePic}
         alt={user.name}
         className={`${sizeClass} ${shapeClass} object-cover border-2 border-[#e8fbc0] shrink-0 ${className}`}

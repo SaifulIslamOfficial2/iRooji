@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLang } from '../context/LangContext';
-import { DISTRICTS_EN } from '../utils/constants';
+import { DISTRICTS_EN, districtLabel } from '../utils/constants';
 import { motion } from 'framer-motion';
 import { FaMapMarkerAlt, FaSearch } from 'react-icons/fa';
 
@@ -9,7 +9,10 @@ export default function Districts() {
   const { lang } = useLang();
   const [search, setSearch] = useState('');
 
-  const filtered = DISTRICTS_EN.filter(d => d.toLowerCase().includes(search.toLowerCase()));
+  const q = search.trim().toLowerCase();
+  const filtered = DISTRICTS_EN.filter(d =>
+    d.toLowerCase().includes(q) || districtLabel(d, 'bn').includes(search.trim())
+  );
 
   return (
     <div className="max-w-5xl mx-auto px-5 py-10 fade-in">
@@ -46,7 +49,7 @@ export default function Districts() {
             <Link to={`/jobs?district=${encodeURIComponent(d)}`}
               className="bg-white border-2 border-gray-100 hover:border-[#10B981] hover:bg-[#ECFDF5] rounded-2xl p-4 flex items-center gap-3 transition-all group">
               <FaMapMarkerAlt className="text-[#0F766E] shrink-0"/>
-              <span className="font-bold text-sm text-gray-900 group-hover:text-gray-900">{d}</span>
+              <span className="font-bold text-sm text-gray-900 group-hover:text-gray-900">{districtLabel(d, lang)}</span>
             </Link>
           </motion.div>
         ))}

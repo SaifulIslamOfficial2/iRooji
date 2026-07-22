@@ -16,6 +16,8 @@ import { motion, AnimatePresence } from "framer-motion";
 export default function Login() {
   const { login, googleLogin } = useAuth();
   const { lang } = useLang();
+  // ৩ ভাষা helper — bn / en / bl (Banglish)
+  const tr = (b, e, l) => (lang === "bn" ? b : lang === "bl" ? l : e);
   const navigate = useNavigate();
 
   const [loginType, setLoginType] = useState("phone");
@@ -52,7 +54,7 @@ export default function Login() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          (lang === "bn" ? "লগইন ব্যর্থ হয়েছে" : "Login failed"),
+          (tr("লগইন ব্যর্থ হয়েছে", "Login failed", "Login byartho hoyeche")),
       );
     } finally {
       setLoading(false);
@@ -93,14 +95,14 @@ export default function Login() {
       });
       setForgotStatus("sent");
       setForgotMsg(
-        data.message || (lang === "bn" ? "পাঠানো হয়েছে!" : "Sent!"),
+        data.message || (tr("পাঠানো হয়েছে!", "Sent!", "Pathano hoyeche!")),
       );
       if (data.devLink) setDevLink(data.devLink); // dev mode link
     } catch (err) {
       setForgotStatus("error");
       setForgotMsg(
         err.response?.data?.message ||
-          (lang === "bn" ? "ব্যর্থ হয়েছে।" : "Failed."),
+          (tr("ব্যর্থ হয়েছে।", "Failed.", "Byartho hoyeche.")),
       );
     } finally {
       setForgotLoading(false);
@@ -111,7 +113,7 @@ export default function Login() {
   return (
     <>
       <div className="min-h-[80vh] flex items-center justify-center px-4 py-12 fade-in">
-        <div className="w-full max-w-md">
+        <div className="w-full max-w-md irj-rise">
           <div className="mb-8 text-center">
             <div className="flex items-center justify-center gap-2 mb-1 ">
               <Link to="/" className="flex items-center shrink-0">
@@ -125,12 +127,10 @@ export default function Login() {
               </Link>
             </div>
             <h1 className="text-2xl font-bold">
-              {lang === "bn" ? "লগইন করুন" : "Sign In"}
+              {tr("লগইন করুন", "Sign In", "Login korun")}
             </h1>
             <p className="mt-1 text-sm text-gray-500">
-              {lang === "bn"
-                ? "আপনার অ্যাকাউন্টে প্রবেশ করুন"
-                : "Access your iRooji account"}
+              {tr("আপনার অ্যাকাউন্টে প্রবেশ করুন", "Access your iRooji account", "Apnar iRooji account-e probesh korun")}
             </p>
           </div>
 
@@ -142,15 +142,13 @@ export default function Login() {
               className="flex items-center justify-center w-full gap-2 py-3 mb-5 font-bold text-gray-700 transition-all bg-white border border-gray-200 rounded-xl hover:bg-gray-50"
             >
               <FaGoogle className="text-red-500" />
-              {lang === "bn"
-                ? "Google দিয়ে লগইন করুন"
-                : "Continue with Google"}
+              {tr("Google দিয়ে লগইন করুন", "Continue with Google", "Google diye choliye jan")}
             </button>
 
             <div className="flex items-center gap-3 mb-5">
               <div className="flex-1 h-px bg-gray-200" />
               <span className="text-xs font-bold text-gray-400 uppercase">
-                {lang === "bn" ? "অথবা" : "or"}
+                {tr("অথবা", "or", "othoba")}
               </span>
               <div className="flex-1 h-px bg-gray-200" />
             </div>
@@ -158,8 +156,8 @@ export default function Login() {
             {/* Phone / Email toggle */}
             <div className="flex p-1 mb-6 bg-gray-100 rounded-2xl">
               {[
-                ["phone", lang === "bn" ? "ফোনে লগইন" : "Phone Login"],
-                ["email", lang === "bn" ? "ইমেইলে লগইন" : "Email Login"],
+                ["phone", tr("ফোনে লগইন", "Phone Login", "Phone diye login")],
+                ["email", tr("ইমেইলে লগইন", "Email Login", "Email diye login")],
               ].map(([t, l]) => (
                 <button
                   key={t}
@@ -187,7 +185,7 @@ export default function Login() {
               {loginType === "phone" ? (
                 <div>
                   <label className="text-sm font-semibold text-gray-700 mb-1.5 block">
-                    {lang === "bn" ? "ফোন নম্বর" : "Phone Number"}
+                    {tr("ফোন নম্বর", "Phone Number", "Phone number")}
                   </label>
                   <input
                     type="tel"
@@ -203,7 +201,7 @@ export default function Login() {
               ) : (
                 <div>
                   <label className="text-sm font-semibold text-gray-700 mb-1.5 block">
-                    {lang === "bn" ? "ইমেইল" : "Email"}
+                    {tr("ইমেইল", "Email", "Email")}
                   </label>
                   <input
                     type="email"
@@ -222,7 +220,7 @@ export default function Login() {
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-sm font-semibold text-gray-700">
-                    {lang === "bn" ? "পাসওয়ার্ড" : "Password"}
+                    {tr("পাসওয়ার্ড", "Password", "Password")}
                   </label>
                   {/* Forgot password link — Fix #3 */}
                   <button
@@ -235,9 +233,7 @@ export default function Login() {
                     }}
                     className="text-xs text-[#0F766E] hover:underline font-medium"
                   >
-                    {lang === "bn"
-                      ? "পাসওয়ার্ড ভুলে গেছেন?"
-                      : "Forgot password?"}
+                    {tr("পাসওয়ার্ড ভুলে গেছেন?", "Forgot password?", "Password bhule gechen?")}
                   </button>
                 </div>
                 <div className="relative">
@@ -275,22 +271,18 @@ export default function Login() {
                 className="w-full py-3 font-bold text-white transition-all bg-teal-800 rounded-xl hover:bg-teal-900 disabled:opacity-60"
               >
                 {loading
-                  ? lang === "bn"
-                    ? "লোড হচ্ছে..."
-                    : "Loading..."
-                  : lang === "bn"
-                    ? "লগইন করুন"
-                    : "Sign In"}
+                  ? tr("লোড হচ্ছে...", "Loading...", "Opekkha korun...")
+                  : tr("লগইন করুন", "Sign In", "Login korun")}
               </button>
             </form>
 
             <p className="mt-5 text-sm text-center text-gray-500">
-              {lang === "bn" ? "অ্যাকাউন্ট নেই?" : "No account?"}{" "}
+              {tr("অ্যাকাউন্ট নেই?", "No account?", "Account nei?")}{" "}
               <Link
                 to="/register"
                 className="font-semibold text-gray-900 hover:underline"
               >
-                {lang === "bn" ? "নিবন্ধন করুন" : "Register"}
+                {tr("নিবন্ধন করুন", "Register", "Registration korun")}
               </Link>
             </p>
           </div>
@@ -310,12 +302,10 @@ export default function Login() {
               ×
             </button>
             <h2 className="mb-1 text-xl font-bold">
-              {lang === "bn" ? "পাসওয়ার্ড রিসেট" : "Reset Password"}
+              {tr("পাসওয়ার্ড রিসেট", "Reset Password", "Password reset korun")}
             </h2>
             <p className="mb-5 text-sm text-gray-500">
-              {lang === "bn"
-                ? "আপনার ইমেইল দিন। আমরা রিসেট লিঙ্ক পাঠাব।"
-                : "Enter your email and we will send a reset link."}
+              {tr("আপনার ইমেইল দিন। আমরা রিসেট লিঙ্ক পাঠাব।", "Enter your email and we will send a reset link.", "Email din, amra reset link pathiye debo.")}
             </p>
 
             {forgotStatus === "sent" ? (
@@ -345,7 +335,7 @@ export default function Login() {
                 )}
                 <div>
                   <label className="text-sm font-semibold text-gray-700 mb-1.5 block">
-                    {lang === "bn" ? "ইমেইল" : "Email"}
+                    {tr("ইমেইল", "Email", "Email")}
                   </label>
                   <input
                     type="email"
@@ -362,12 +352,8 @@ export default function Login() {
                   className="w-full py-3 font-bold text-white transition-all bg-teal-800 rounded-xl hover:bg-teal-900 disabled:opacity-60"
                 >
                   {forgotLoading
-                    ? lang === "bn"
-                      ? "পাঠানো হচ্ছে..."
-                      : "Sending..."
-                    : lang === "bn"
-                      ? "রিসেট লিঙ্ক পাঠান"
-                      : "Send Reset Link"}
+                    ? tr("পাঠানো হচ্ছে...", "Sending...", "Pathano hocche...")
+                    : tr("রিসেট লিঙ্ক পাঠান", "Send Reset Link", "Reset link pathan")}
                 </button>
               </form>
             )}

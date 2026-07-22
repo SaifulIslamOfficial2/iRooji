@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
   FaCog, FaLock, FaUnlock, FaBriefcase, FaMobileAlt, FaBullhorn,
   FaSave, FaLightbulb, FaSpinner, FaGlobe, FaChartBar, FaAddressBook,
-  FaEye, FaRobot, FaExclamationTriangle, FaCheckCircle,
+  FaEye, FaRobot, FaExclamationTriangle, FaCheckCircle, FaCreditCard, FaComments,
 } from 'react-icons/fa';
 import api from '../utils/api';
 
@@ -44,7 +44,6 @@ export default function AdminSiteSettingsTab({ lang }) {
 
   /* Homepage section toggles */
   const SECTIONS = [
-    ['showTrustedMarquee', 'Trusted প্রতিষ্ঠান Strip', 'Hero-র নিচে scrolling প্রতিষ্ঠানের নাম'],
     ['showCategories',     'Popular Categories',       '৫টি ক্যাটাগরি কার্ড'],
     ['showJobSections',    'Job Sections',             'Featured / Latest / কাছের চাকরি'],
     ['showIslamicSection', 'Islamic Jobs Section',     'গাঢ় সবুজ দ্বীনি চাকরি section'],
@@ -102,6 +101,13 @@ export default function AdminSiteSettingsTab({ lang }) {
         )}
       </Card>
 
+      {/* Messaging feature on/off — সমস্যা হলে admin পুরো site-এ বন্ধ করে দিতে পারবে */}
+      <Card>
+        <Row title="বার্তা / Messaging" icon={FaComments}
+          sub="বন্ধ করলে — Seeker Dashboard-এর 'বার্তা' tab এবং Employer-এর 'Message' বাটন সাইট-জুড়ে লুকানো থাকবে, নতুন কোনো বার্তা পাঠানো যাবে না"
+          right={<ToggleSwitch checked={settings.messagingEnabled !== false} onChange={v => update('messagingEnabled', v)} />} />
+      </Card>
+
       {/* Job Post Payment */}
       <Card>
         <Row title="Job Post Payment" icon={FaBriefcase}
@@ -124,6 +130,38 @@ export default function AdminSiteSettingsTab({ lang }) {
       </Card>
 
       {/* Payment Numbers */}
+      <Card>
+        <Row title="Subscription Plan Pricing" icon={FaCreditCard}
+          sub="Basic ও Premium plan-এর দাম আর job limit — এখান থেকে বাড়াও-কমাও, Plan page-এ সাথে সাথে বদলে যাবে" />
+        <div className="mt-3 pt-3 border-t border-gray-100 grid grid-cols-2 md:grid-cols-3 gap-3">
+          <div>
+            <label className={label}>Free plan job limit</label>
+            <input type="number" min="0" value={settings.freePlanJobLimit ?? 2}
+              onChange={e => update('freePlanJobLimit', Number(e.target.value))} className={input} />
+          </div>
+          <div>
+            <label className={label}>Basic দাম (৳/মাস)</label>
+            <input type="number" min="0" value={settings.basicPrice ?? 299}
+              onChange={e => update('basicPrice', Number(e.target.value))} className={input} />
+          </div>
+          <div>
+            <label className={label}>Basic job limit</label>
+            <input type="number" min="0" value={settings.basicJobLimit ?? 10}
+              onChange={e => update('basicJobLimit', Number(e.target.value))} className={input} />
+          </div>
+          <div>
+            <label className={label}>Premium দাম (৳/মাস)</label>
+            <input type="number" min="0" value={settings.premiumPrice ?? 799}
+              onChange={e => update('premiumPrice', Number(e.target.value))} className={input} />
+          </div>
+          <div>
+            <label className={label}>Premium job limit</label>
+            <input type="number" min="0" value={settings.premiumJobLimit ?? 50}
+              onChange={e => update('premiumJobLimit', Number(e.target.value))} className={input} />
+          </div>
+        </div>
+      </Card>
+
       <Card>
         <Row title="Payment Numbers" icon={FaMobileAlt}
           sub={settings.useAutoPaymentGateway

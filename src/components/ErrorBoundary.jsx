@@ -17,6 +17,14 @@ export default class ErrorBoundary extends React.Component {
     return { error };
   }
 
+  componentDidUpdate(prevProps) {
+    // Route বদলালে (resetKey = pathname) পুরনো error clear —
+    // নাহলে এক page-এ crash হলে অন্য page-এ গেলেও error দেখাতো।
+    if (this.state.error && prevProps.resetKey !== this.props.resetKey) {
+      this.setState({ error: null });
+    }
+  }
+
   componentDidCatch(error) {
     const msg = String(error?.message || '');
     const isStaleChunk =

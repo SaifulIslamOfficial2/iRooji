@@ -14,6 +14,29 @@ export const DISTRICTS_EN = [
   "Kurigram","Gaibandha",
 ];
 
+// বাংলা জেলা নাম — dropdown-এ দেখানোর জন্য (value সবসময় English থাকে, backend match-এর জন্য)
+export const DISTRICTS_BN = {
+  "Dhaka":"ঢাকা","Chittagong":"চট্টগ্রাম","Rajshahi":"রাজশাহী","Khulna":"খুলনা",
+  "Barisal":"বরিশাল","Sylhet":"সিলেট","Rangpur":"রংপুর","Mymensingh":"ময়মনসিংহ",
+  "Comilla":"কুমিল্লা","Feni":"ফেনী","Brahmanbaria":"ব্রাহ্মণবাড়িয়া","Rangamati":"রাঙ্গামাটি",
+  "Noakhali":"নোয়াখালী","Chandpur":"চাঁদপুর","Lakshmipur":"লক্ষ্মীপুর","Cox's Bazar":"কক্সবাজার",
+  "Khagrachhari":"খাগড়াছড়ি","Bandarban":"বান্দরবান","Habiganj":"হবিগঞ্জ","Moulvibazar":"মৌলভীবাজার",
+  "Sunamganj":"সুনামগঞ্জ","Narsingdi":"নরসিংদী","Gazipur":"গাজীপুর","Shariatpur":"শরীয়তপুর",
+  "Narayanganj":"নারায়ণগঞ্জ","Tangail":"টাঙ্গাইল","Kishoreganj":"কিশোরগঞ্জ","Manikganj":"মানিকগঞ্জ",
+  "Munshiganj":"মুন্সিগঞ্জ","Rajbari":"রাজবাড়ী","Madaripur":"মাদারীপুর","Gopalganj":"গোপালগঞ্জ",
+  "Faridpur":"ফরিদপুর","Netrokona":"নেত্রকোনা","Jamalpur":"জামালপুর","Sherpur":"শেরপুর",
+  "Pabna":"পাবনা","Sirajganj":"সিরাজগঞ্জ","Natore":"নাটোর","Joypurhat":"জয়পুরহাট",
+  "Chapainawabganj":"চাঁপাইনবাবগঞ্জ","Naogaon":"নওগাঁ","Bogra":"বগুড়া","Narail":"নড়াইল",
+  "Satkhira":"সাতক্ষীরা","Meherpur":"মেহেরপুর","Kushtia":"কুষ্টিয়া","Chuadanga":"চুয়াডাঙ্গা",
+  "Jessore":"যশোর","Jhenaidah":"ঝিনাইদহ","Magura":"মাগুরা","Bagerhat":"বাগেরহাট",
+  "Bhola":"ভোলা","Jhalakathi":"ঝালকাঠি","Patuakhali":"পটুয়াখালী","Pirojpur":"পিরোজপুর",
+  "Barguna":"বরগুনা","Dinajpur":"দিনাজপুর","Thakurgaon":"ঠাকুরগাঁও","Panchagarh":"পঞ্চগড়",
+  "Nilphamari":"নীলফামারী","Lalmonirhat":"লালমনিরহাট","Kurigram":"কুড়িগ্রাম","Gaibandha":"গাইবান্ধা",
+};
+
+// Helper — lang 'bn' হলে বাংলা নাম, নাহলে English (value change হয় না)
+export const districtLabel = (d, lang) => (lang === 'bn' ? (DISTRICTS_BN[d] || d) : d);
+
 export const TOP_DISTRICTS = [
   "Dhaka","Chittagong","Rajshahi","Khulna","Barisal","Sylhet","Rangpur","Mymensingh",
 ];
@@ -247,6 +270,10 @@ export const UI_TEXT = {
     contactSub:"নিয়োগকর্তা সাপোর্ট, চাকরিপ্রার্থী সহায়তা, পার্টনারশিপ বা ফিডব্যাকের জন্য আমাদের টিমের সাথে যোগাযোগ করুন।",
     yourName:"আপনার নাম", phoneOrEmail:"ফোন বা ইমেইল",
     subject:"বিষয়", message:"বার্তা লিখুন", sendMessage:"বার্তা পাঠান",
+    contactRequired:"নাম এবং বার্তা লিখুন।",
+    contactError:"কিছু একটা সমস্যা হয়েছে, আবার চেষ্টা করুন।",
+    contactSent:"বার্তা পাঠানো হয়েছে!",
+    contactSentSub:"১–২ কার্যদিবসের মধ্যে আমরা যোগাযোগ করব।",
     filterSidebar:"ফিল্টার", clearFilters:"ফিল্টার সরান",
     jobType:"চাকরির ধরন", employerType:"প্রতিষ্ঠানের ধরন",
     subcategory:"সাবক্যাটাগরি", featured:"ফিচার্ড",
@@ -288,6 +315,10 @@ export const UI_TEXT = {
     contactSub:"For employer support, candidate help, partnerships, or platform feedback, reach out to our team.",
     yourName:"Your name", phoneOrEmail:"Phone or email",
     subject:"Subject", message:"Write your message", sendMessage:"Send Message",
+    contactRequired:"Please enter your name and message.",
+    contactError:"Something went wrong, please try again.",
+    contactSent:"Message sent!",
+    contactSentSub:"We will get back to you within 1-2 business days.",
     filterSidebar:"Filters", clearFilters:"Clear Filters",
     jobType:"Job Type", employerType:"Employer Type",
     subcategory:"Subcategory", featured:"Featured",
@@ -320,6 +351,10 @@ export const UI_TEXT = {
     contactLabel:"Jogajog", contactTitle:"iRooji Shathe Kotha Bolun",
     contactSub:"Employer support, candidate help, partnership ba feedback er jonno amader team er shathe jogajog korun.",
     yourName:"Apnar Nam", phoneOrEmail:"Phone ba Email",
+    contactRequired:"Nam ebong barta likhun.",
+    contactError:"Kichu ekta somossa hoyeche, abar chesta korun.",
+    contactSent:"Barta pathano hoyeche!",
+    contactSentSub:"1-2 karjodiboser moddhe amra jogajog korbo.",
     subject:"Bishoy", message:"Barta Likhun", sendMessage:"Barta Pathaan",
     filterSidebar:"Filter", clearFilters:"Filter Sorao",
     jobType:"Chakrir Dhoron", employerType:"Protishtaner Dhoron",

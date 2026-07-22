@@ -4,9 +4,11 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FaMapMarkerAlt, FaClock, FaBriefcase, FaBookmark, FaRegBookmark, FaFire, FaMoneyBillWave, FaMosque, FaStar} from 'react-icons/fa';
 import { useLang } from '../context/LangContext';
+import useCategories from '../hooks/useCategories';
 
 export default function JobCard({ job, saved, onSave, compact = false }) {
   const { lang } = useLang();
+  const cats = useCategories();
   if (!job) return null;
 
   const isExpired = job.deadline && new Date(job.deadline) < new Date();
@@ -25,7 +27,7 @@ export default function JobCard({ job, saved, onSave, compact = false }) {
         <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 overflow-hidden"
           style={{ background: '#ECFDF5', border: '1px solid #E5E7EB' }}>
           {job.employer?.profilePic
-            ? <img src={job.employer.profilePic} alt="" className="w-full h-full object-cover" />
+            ? <img referrerPolicy="no-referrer" src={job.employer.profilePic} alt="" className="w-full h-full object-cover" />
             : <span className="text-xl"><FaMosque className="inline align-[-2px]" /></span>}
         </div>
 
@@ -78,7 +80,7 @@ export default function JobCard({ job, saved, onSave, compact = false }) {
         {job.category && (
           <span className="text-xs font-semibold px-2.5 py-1 rounded-full border"
             style={{ background: '#F9FAFB', color: '#6B7280', borderColor: '#E5E7EB' }}>
-            {job.category}
+            {cats.labelOf(job.category, lang)}
           </span>
         )}
       </div>

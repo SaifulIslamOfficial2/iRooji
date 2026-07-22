@@ -1,0 +1,11 @@
+# iRooji — search engine নির্দেশনা
+User-agent: *
+Allow: /
+
+# Admin ও private page গুলো index হবে না
+Disallow: /admin
+Disallow: /admin/login
+Disallow: /dashboard
+Disallow: /employer
+
+Sitemap: https://irooji.co/sitemap.xml

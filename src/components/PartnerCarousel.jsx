@@ -14,7 +14,7 @@ export default function PartnerCarousel() {
         <FaHandshake className="text-[#0F766E] text-3xl" />
       </div>
       <div className="relative">
-        <div className="flex gap-4 animate-[scrollPartners_28s_linear_infinite] w-max">
+        <div className="flex gap-4 w-max irj-marquee">
           {items.map((partner, index) => (
             <div key={`${partner}-${index}`} className="w-56 bg-gray-50 border border-gray-200 rounded-lg px-5 py-4 text-center font-extrabold text-gray-700">
               {partner}

@@ -89,7 +89,7 @@ export default function MessagesTab({ lang, user }) {
             className="w-full flex items-center gap-3 bg-white border border-gray-200 rounded-2xl p-4 hover:border-[#d4f78a] hover:bg-[#ECFDF5] transition-all text-left"
           >
             {conv.other?.profilePic ? (
-              <img src={conv.other.profilePic} alt="" className="w-10 h-10 rounded-xl object-cover" loading="lazy" decoding="async" />
+              <img referrerPolicy="no-referrer" src={conv.other.profilePic} alt="" className="w-10 h-10 rounded-xl object-cover" loading="lazy" decoding="async" />
             ) : (
               <div className="w-10 h-10 rounded-xl bg-teal-800 text-white flex items-center justify-center text-sm font-bold">
                 {conv.other?.name?.charAt(0)?.toUpperCase() || '?'}
@@ -129,7 +129,7 @@ export default function MessagesTab({ lang, user }) {
         </button>
         <div className="flex items-center gap-2 flex-1">
           {activeConv.profilePic ? (
-            <img src={activeConv.profilePic} alt="" className="w-8 h-8 rounded-lg object-cover" loading="lazy" decoding="async" />
+            <img referrerPolicy="no-referrer" src={activeConv.profilePic} alt="" className="w-8 h-8 rounded-lg object-cover" loading="lazy" decoding="async" />
           ) : (
             <div className="w-8 h-8 rounded-lg bg-teal-800 text-white flex items-center justify-center text-xs font-bold">
               {activeConv.name?.charAt(0)?.toUpperCase() || '?'}

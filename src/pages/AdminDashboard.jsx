@@ -7,6 +7,8 @@ import { JOB_CATEGORIES_BN, CATEGORY_COLORS } from '../utils/constants';
 import ProfileSettings from '../components/ProfileSettings';
 import AnalyticsTab from '../components/AnalyticsTab';
 import AnnouncementTab from '../components/AnnouncementTab';
+import AdminCategoriesTab from '../components/AdminCategoriesTab';
+import { useAdminNav } from '../context/AdminNavContext';
 import SubAdminTab from '../components/SubAdminTab';
 import AdminPaymentsTab from '../components/AdminPaymentsTab';
 import AdminReportsTab from '../components/AdminReportsTab';
@@ -42,7 +44,7 @@ function UserProfilePopup({ userId, lang, onClose }) {
           <div>
             <div className="flex items-center gap-4 mb-5 pb-4 border-b border-gray-100">
               {profile.profilePic ? (
-                <img src={profile.profilePic} alt={profile.name} className="w-16 h-16 rounded-2xl object-cover border-2 border-[#e8fbc0]"/>
+                <img referrerPolicy="no-referrer" src={profile.profilePic} alt={profile.name} className="w-16 h-16 rounded-2xl object-cover border-2 border-[#e8fbc0]"/>
               ) : (
                 <div className="w-16 h-16 rounded-2xl bg-teal-800 text-white flex items-center justify-center text-xl font-bold">
                   {profile.name?.split(' ').map(n=>n[0]).slice(0,2).join('').toUpperCase()}
@@ -110,6 +112,31 @@ export default function AdminDashboard() {
     }
     return 'jobs';
   });
+
+  // সব tab এক জায়গায় — permission-based (sidebar + mobile chips দুটোই এটা ব্যবহার করে)
+  const tabItems = [
+    can('viewAnalytics')   && { id: 'analytics',  label: lang==='bn'?'অ্যানালিটিক্স':'Analytics' },
+    can('manageJobs')      && { id: 'jobs',       label: lang==='bn'?'চাকরি':'Jobs' },
+    can('manageJobs')      && { id: 'categories', label: lang==='bn'?'ক্যাটাগরি':'Categories' },
+    can('manageUsers')     && { id: 'seekers',    label: lang==='bn'?'চাকরিপ্রার্থী':'Seekers' },
+    can('manageUsers')     && { id: 'employers',  label: lang==='bn'?'নিয়োগকর্তা':'Employers' },
+    can('manageUsers')     && { id: 'users',      label: lang==='bn'?'সব ইউজার':'All Users' },
+    can('manageBlogs')     && { id: 'blogs',      label: lang==='bn'?'ব্লগ':'Blogs' },
+    can('manageCompanies') && { id: 'companies',  label: lang==='bn'?'কোম্পানি':'Companies' },
+    can('manageAnnounce')  && { id: 'announce',   label: lang==='bn'?'বিজ্ঞপ্তি':'Announce' },
+    isAdmin                && { id: 'subadmins',  label: lang==='bn'?'সাব-অ্যাডমিন':'Sub-Admins' },
+    isAdmin                && { id: 'payments',   label: lang==='bn'?'পেমেন্ট':'Payments' },
+    can('manageJobs')      && { id: 'reports',    label: lang==='bn'?'রিপোর্ট':'Reports' },
+    isAdmin                && { id: 'settings',   label: 'Payment Settings' },
+                              { id: 'profile',    label: lang==='bn'?'প্রোফাইল':'Profile' },
+  ].filter(Boolean);
+
+  // Sidebar-এ tab list publish করি
+  const { setNav } = useAdminNav();
+  useEffect(() => {
+    setNav({ items: tabItems, active: tab, select: setTab });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, lang, user]);
   const [stats, setStats] = useState({});
   const [jobs,  setJobs]  = useState([]);
   const [users, setUsers] = useState([]);
@@ -287,7 +314,7 @@ export default function AdminDashboard() {
           className="bg-white border border-gray-200 rounded-2xl p-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             {u.profilePic ? (
-              <img src={u.profilePic} alt={u.name} className="w-11 h-11 rounded-xl object-cover border border-gray-200"/>
+              <img referrerPolicy="no-referrer" src={u.profilePic} alt={u.name} className="w-11 h-11 rounded-xl object-cover border border-gray-200"/>
             ) : (
               <div className="w-11 h-11 rounded-xl bg-teal-800 text-white flex items-center justify-center text-sm font-bold shrink-0">
                 {u.name?.split(' ').map(n=>n[0]).slice(0,2).join('').toUpperCase()}
@@ -358,29 +385,24 @@ export default function AdminDashboard() {
         ))}
       </div>
 
-      {/* TABS — permission-based */}
-      <div className="flex gap-1.5 mb-6 bg-gray-100 rounded-2xl p-1 overflow-x-auto scrollbar-hide">
-        {[
-          can('viewAnalytics') && ['analytics', lang==='bn'?'অ্যানালিটিক্স':'Analytics'],
-          can('manageJobs')    && ['jobs',       lang==='bn'?'চাকরি':'Jobs'],
-          can('manageUsers')   && ['seekers',    lang==='bn'?'চাকরিপ্রার্থী':'Seekers'],
-          can('manageUsers')   && ['employers',  lang==='bn'?'নিয়োগকর্তা':'Employers'],
-          can('manageUsers')   && ['users',      lang==='bn'?'সব ইউজার':'All Users'],
-          can('manageBlogs')   && ['blogs',      lang==='bn'?'ব্লগ':'Blogs'],
-          can('manageCompanies') && ['companies', lang==='bn'?'কোম্পানি':'Companies'],
-          can('manageAnnounce')  && ['announce',  lang==='bn'?'বিজ্ঞপ্তি':'Announce'],
-          isAdmin              && ['subadmins',  lang==='bn'?'সাব-অ্যাডমিন':'Sub-Admins'],
-          isAdmin              && ['payments',   lang==='bn'?'পেমেন্ট':'Payments'],
-          can('manageJobs')    && ['reports',    lang==='bn'?'রিপোর্ট':'Reports'],
-          isAdmin              && ['settings',    lang==='bn'?'Payment Settings':'Payment Settings'],
-                                  ['profile',    lang==='bn'?'প্রোফাইল':'Profile'],
-        ].filter(Boolean).map(([t,l])=>(
+      {/* TABS — mobile-এ horizontal chips; desktop-এ এগুলো বাম sidebar-এ দেখায় */}
+      <div className="lg:hidden flex gap-1.5 mb-6 bg-gray-100 rounded-2xl p-1 overflow-x-auto scrollbar-hide">
+        {tabItems.map(({ id: t, label: l }) => (
           <button key={t} onClick={()=>setTab(t)}
             className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap shrink-0 ${tab===t?'bg-white text-gray-900 shadow-sm':'text-gray-500 hover:text-gray-700'}`}>
             {l}
           </button>
         ))}
       </div>
+
+      {/* Sub-admin অথচ কোনো permission নেই — পরিষ্কার বার্তা */}
+      {!isAdmin && (user?.permissions || []).length === 0 && (
+        <div className="mb-6 bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl p-4 text-sm">
+          {lang==='bn'
+            ? 'আপনি sub-admin, কিন্তু মূল admin এখনো আপনাকে কোনো permission দেননি। মূল admin-কে বলুন Sub-Admins tab থেকে permission দিতে — তারপর এখানে tab গুলো দেখা যাবে।'
+            : 'You are a sub-admin but the main admin has not granted you any permissions yet. Ask the main admin to assign permissions from the Sub-Admins tab.'}
+        </div>
+      )}
 
       {tab==='analytics' && can('viewAnalytics') && <AnalyticsTab lang={lang} />}
 
@@ -773,6 +795,10 @@ export default function AdminDashboard() {
 
       {tab==='announce' && can('manageAnnounce') && (
         <AnnouncementTab lang={lang} />
+      )}
+
+      {tab==='categories' && can('manageJobs') && (
+        <AdminCategoriesTab lang={lang} />
       )}
 
       {tab==='subadmins' && isAdmin && (

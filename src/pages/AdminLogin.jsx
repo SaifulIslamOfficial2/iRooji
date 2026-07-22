@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaEye, FaEyeSlash, FaShieldAlt, FaLock} from 'react-icons/fa';
 import api from '../utils/api';
+import { useAuth } from '../context/AuthContext';
 
 export default function AdminLogin() {
   const [form, setForm]           = useState({ email: '', password: '' });
@@ -9,25 +10,25 @@ export default function AdminLogin() {
   const [error, setError]         = useState('');
   const [loading, setLoading]     = useState(false);
   const navigate = useNavigate();
+  const { login, logout } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
     try {
-      const { data } = await api.post('/auth/login', {
-        email:    form.email.trim(),
-        password: form.password,
-      });
+      // AuthContext-এর login() ব্যবহার — localStorage + app memory দুটোই
+      // একসাথে update হয়। আগে শুধু localStorage-এ লেখা হতো, ফলে dashboard
+      // পুরনো user দেখে admin-কেও SUB-ADMIN ভাবত (tab আসত না)।
+      const data = await login(form.email.trim(), form.password);
 
       // Only allow admin or subadmin
       if (data.role !== 'admin' && data.role !== 'subadmin') {
+        await logout();
         setError('Access denied. Admin credentials required.');
         return;
       }
 
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('user', JSON.stringify(data));
       navigate('/admin', { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'Invalid email or password.');

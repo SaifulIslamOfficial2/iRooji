@@ -66,7 +66,7 @@ export default function Navbar() {
       : "/dashboard";
 
   const isActive = (p) =>
-    location.pathname === p ? "font-bold" : "hover:opacity-70";
+    `irj-navlink ${location.pathname === p ? "font-bold irj-active" : ""}`;
 
   const LANGS = [
     { code: "bn", label: "বাংলা", short: "বাং" },
@@ -88,7 +88,7 @@ export default function Navbar() {
     const sz = size === "sm" ? "w-8 h-8 text-xs" : "w-10 h-10 text-sm";
     if (user?.profilePic)
       return (
-        <img
+        <img referrerPolicy="no-referrer"
           src={user.profilePic}
           alt={user.name}
           className={`${sz} rounded-full object-cover`}

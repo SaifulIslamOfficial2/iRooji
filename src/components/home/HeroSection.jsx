@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FaSearch, FaMapMarkerAlt, FaCheckCircle, FaArrowRight, FaChartBar } from 'react-icons/fa';
 import { useLang } from '../../context/LangContext';
-import { DISTRICTS_EN, MAIN_CATEGORY_IDS, getCategoryLabel } from '../../utils/constants';
+import { DISTRICTS_EN, districtLabel } from '../../utils/constants';
+import useCategories from '../../hooks/useCategories';
 
 const COPY = {
   bn: {
@@ -19,7 +20,7 @@ const COPY = {
     chips: ['ইমাম', 'হিফজ শিক্ষক', 'টিউশন', 'অনুবাদক'],
   },
   en: {
-    eyebrow:  'Ruzir Notun Thikana · Bangladesh',
+    eyebrow:  "Ruji's new address · Bangladesh",
     title1:   'Find your next',
     titleAcc: 'opportunity',
     sub:      'Mosque, madrasa, publishing, NGO and tuition — every deen-centred and professional role in one trusted place. Verified posts, direct contact.',
@@ -61,6 +62,7 @@ function FloatCard({ className, delay = '0s', children }) {
 
 export default function HeroSection({ totalVisibleJobs, featuredJobs = [], heroStats = {} }) {
   const { lang, t } = useLang();
+  const cats = useCategories();
   const c = COPY[lang] || COPY.bn;
   const navigate = useNavigate();
 
@@ -114,19 +116,19 @@ export default function HeroSection({ totalVisibleJobs, featuredJobs = [], heroS
             onSubmit={handleSubmit}
             className="mt-8 rounded-3xl bg-white p-2 border border-gray-100"
             style={{ boxShadow: '0 24px 60px -18px rgba(15,118,110,0.22)' }}>
-            <div className="grid gap-2 sm:grid-cols-7">
+            <div className="grid gap-2 sm:grid-cols-8">
               <label className="sm:col-span-3 flex items-center gap-2 rounded-2xl px-4 py-3 focus-within:bg-gray-50 transition-colors">
                 <FaSearch className="shrink-0 text-gray-400" />
                 <input value={search} onChange={(e) => setSearch(e.target.value)}
                   placeholder={t.searchPlaceholder}
                   className="w-full bg-transparent text-sm text-gray-900 placeholder-gray-400 outline-none" />
               </label>
-              <label className="sm:col-span-2 flex items-center gap-2 rounded-2xl px-4 py-3 focus-within:bg-gray-50 transition-colors sm:border-l sm:border-gray-100">
+              <label className="sm:col-span-3 flex items-center gap-2 rounded-2xl px-3 py-3 focus-within:bg-gray-50 transition-colors sm:border-l sm:border-gray-100">
                 <FaMapMarkerAlt className="shrink-0 text-gray-400" />
                 <select value={district} onChange={(e) => setDistrict(e.target.value)}
                   className="w-full bg-transparent text-sm text-gray-600 outline-none">
                   <option value="">{t.allDistricts}</option>
-                  {DISTRICTS_EN.map((d) => <option key={d} value={d}>{d}</option>)}
+                  {DISTRICTS_EN.map((d) => <option key={d} value={d}>{districtLabel(d, lang)}</option>)}
                 </select>
               </label>
               <button type="submit" className="sm:col-span-2 btn-primary rounded-2xl w-full text-sm">
@@ -138,8 +140,8 @@ export default function HeroSection({ totalVisibleJobs, featuredJobs = [], heroS
               <select value={category} onChange={(e) => setCategory(e.target.value)}
                 className="w-full sm:w-auto bg-gray-50 border border-gray-100 rounded-xl px-3 py-2 text-xs font-semibold text-gray-600 outline-none">
                 <option value="">{t.allCategories}</option>
-                {MAIN_CATEGORY_IDS.map((id) => (
-                  <option key={id} value={id}>{getCategoryLabel(id, lang)}</option>
+                {cats.ids.map((id) => (
+                  <option key={id} value={id}>{cats.labelOf(id, lang)}</option>
                 ))}
               </select>
             </div>

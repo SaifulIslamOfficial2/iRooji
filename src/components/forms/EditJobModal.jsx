@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import Modal from '../ui/Modal';
 import AlertMessage from '../ui/AlertMessage';
 import FormField from './FormField';
-import { JOB_CATEGORIES, JOB_CATEGORIES_BN, JOB_CATEGORY_MAP_EN, DISTRICTS_EN } from '../../utils/constants';
+import { DISTRICTS_EN, districtLabel } from '../../utils/constants';
+import useCategories from '../../hooks/useCategories';
 import { jobService } from '../../services/jobService';
 
 /**
@@ -15,6 +16,7 @@ import { jobService } from '../../services/jobService';
  *   onSave  — (updatedJob) => void
  */
 export default function EditJobModal({ job, lang, onClose, onSave }) {
+  const cats = useCategories();
   const [form, setForm] = useState({
     title:       job.title,
     category:    job.category,
@@ -62,8 +64,8 @@ export default function EditJobModal({ job, lang, onClose, onSave }) {
 
         <div className="grid grid-cols-2 gap-3">
           <FormField label={t('বিভাগ', 'Category')} type="select" value={form.category} onChange={set('category')}>
-            {JOB_CATEGORIES.map((c) => (
-              <option key={c} value={c}>{lang === 'bn' ? (JOB_CATEGORIES_BN[c] || c) : (JOB_CATEGORY_MAP_EN[c] || c)}</option>
+            {cats.ids.map((c) => (
+              <option key={c} value={c}>{cats.labelOf(c, lang)}</option>
             ))}
           </FormField>
 
@@ -77,7 +79,7 @@ export default function EditJobModal({ job, lang, onClose, onSave }) {
           <FormField label={t('বেতন', 'Salary')} value={form.salary} onChange={set('salary')} required />
           <FormField label={t('জেলা', 'District')} type="select" value={form.district} onChange={set('district')} required>
             <option value="">{t('নির্বাচন করুন', 'Select')}</option>
-            {DISTRICTS_EN.map((d) => <option key={d} value={d}>{d}</option>)}
+            {DISTRICTS_EN.map((d) => <option key={d} value={d}>{districtLabel(d, lang)}</option>)}
           </FormField>
         </div>
 
